@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>李锦仪的圣诞树</title>
+<style>
+body{margin:0;background:#000;color:#ffebc5;text-align:center;font-family:Georgia,"Songti SC",serif;cursor:pointer;overflow:hidden}
+main{position:absolute;inset:0;margin:auto;width:min(100vw,56svh);height:min(100svh,179vw);container-type:inline-size}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+header,footer{position:absolute;width:100%;pointer-events:none}header{top:6%;font:italic 8cqw Georgia; text-shadow:0 0 20px #ffbb6666}
+h1{font:normal 5.6cqw serif;letter-spacing:.13em;margin:3cqw 0}
+footer{top:85%;font-size:4.1cqw;letter-spacing:.09em;line-height:1.9}
+button{background:#fff1cf0a;border:1px solid #f9dc9977;border-radius:40px;color:inherit;font:inherit;letter-spacing:inherit;padding:2cqw 6cqw;pointer-events:auto;cursor:pointer}
+p{margin:0;animation:appear 1.4s both}@keyframes appear{from{opacity:0;transform:translateY(12px)}}
+</style>
+<canvas id="snowfall" aria-hidden="true"></canvas><main><canvas width="900" height="1610"></canvas><header>Merry Christmas<h1>李锦仪，圣诞快乐</h1></header><footer><button>✧　点亮你的圣诞树　✧</button></footer></main>
+<script>
+const c=document.querySelector('main canvas').getContext('2d'),r=Math.random,{cos,sin}=Math;
+const sky=document.getElementById('snowfall').getContext('2d')
+let start=null,burst=[],snow=[],W,H
+function resize(){
+ W=innerWidth;H=innerHeight
+ let d=Math.min(devicePixelRatio||1,3,Math.sqrt(6500000/(W*H)))
+ sky.canvas.width=Math.round(W*d);sky.canvas.height=Math.round(H*d);sky.setTransform(d,0,0,d,0,0)
+ let q=Math.min(4,Math.max(2,c.canvas.clientWidth*(devicePixelRatio||1)/450))
+ c.canvas.width=Math.round(450*q);c.canvas.height=Math.round(805*q);c.setTransform(c.canvas.width/450,0,0,c.canvas.height/805,0,0)
+ snow=Array.from({length:Math.min(1300,Math.max(310,Math.round(W*H/950)))},()=>{
+ let z=r()**1.7
+ return [r(),r(),.65+z*3.25,23+z*58,r()*6.28,.4+r()*.5]
+ })
+}
+resize();addEventListener('resize',resize)
+function snowfall(t){
+ sky.clearRect(0,0,W,H)
+ sky.fillStyle='#f5fbff'
+ for(let [x,y,s,v,a,f] of snow){
+ let px=(x*(W+80)+t*8+sin(t*f+a)*(9+s*4)+40)%(W+80)-40,py=(y*(H+20)+t*v)%(H+20)-10
+ let opacity=(.32+.135*s)*(.91+.09*sin(a+t*2))
+ if(s>2.6){sky.globalAlpha=opacity*.13;sky.beginPath();sky.arc(px,py,s*1.6,0,7);sky.fill()}
+ sky.globalAlpha=opacity;sky.beginPath();sky.arc(px,py,s,0,7);sky.fill()
+ }
+}
+let lights=[]
+for(let i=0;i<4700;i++){
+ let h=Math.sqrt(r()),a=r()*6.283,w=(12+156*h)*(1-.28*((h*6)%1))*Math.sqrt(r()),z=cos(a)
+ lights.push([w,a,h,235+h*380+w*z*.17+r()*8,r()*1.4+.35,r()<.13?'#ffe1a2':['#51dbac','#209c83','#99f3cc'][i%3],r()*7])
+}
+for(let i=0;i<620;i++){
+ let h=i/620,a=h*30,w=9+h*151
+ lights.push([w,a,h,235+h*380+cos(a)*w*.17,1.35,'#ffcf77',h*30])
+}
+function dot(x,y,s,color,k,glow){
+ c.globalAlpha=k;c.fillStyle=color
+ if(glow){c.globalAlpha=k*.07;c.beginPath();c.arc(x,y,s*4,0,7);c.fill();c.globalAlpha=k*.21;c.beginPath();c.arc(x,y,s*2,0,7);c.fill();c.globalAlpha=k}
+ c.beginPath();c.arc(x,y,s,0,7);c.fill()
+}
+function frame(ms){
+ let t=ms/1000,u=start===null?-1:(ms-start)/1000
+ c.clearRect(0,0,450,805)
+ snowfall(t)
+ for(let i=0;i<360;i++)dot(225+cos(i*2.4)*i*.47,640+sin(i*2.4)*i*.066,1,'#ffc982',.34,true)
+ c.globalCompositeOperation='lighter'
+ for(let [w,a,h,y,s,col,p] of lights){
+ let b=a+t*.19,z=cos(b),on=u>1-h,bright=col[1]=='f',x=225+w*sin(b)
+ dot(x,y+(z-cos(a))*w*.17,s*(on&&bright?1.5:1),col,(.62+.36*z)*(.76+.22*sin(t*2+p))*(on?1:.63),bright&&z>0)
+ if(s!==1.35&&p>0&&p<.38&&z>.12){dot(x,y,4.6,p<.22?'#ff3857':'#ffaf43',on?.95:.67,true);dot(x-1,y-1,1.6,'#fff6dc',.9,false)}
+ }
+ c.save();c.translate(225,226);c.shadowColor='#ffb132';c.shadowBlur=36;dot(0,0,10,'#ffad40',.55,true)
+ c.fillStyle='#ffe5a0';c.globalAlpha=1;c.beginPath()
+ for(let i=0;i<10;i++){let a=i*Math.PI/5,w=i%2?11:26+2*sin(t*2);c.lineTo(w*sin(a),-w*cos(a))}c.fill();c.restore()
+ for(let [a,v,b] of burst){let d=(ms-b)/1000;if(d<1.7)dot(225+sin(a)*v*d,226+cos(a)*v*d+95*d*d,2,'#ffd17b',1-d/1.7,true)}
+ c.globalCompositeOperation='source-over';requestAnimationFrame(frame)
+}
+document.onclick=()=>{if(start===null){start=performance.now();document.querySelector('footer').innerHTML='<p>把今晚最亮的那颗星送给你。<br>愿你许的愿，都慢慢实现。</p>'}burst=Array.from({length:100},()=>[r()*6.28,45+r()*180,performance.now()])}
+requestAnimationFrame(frame)
+</script></html>
